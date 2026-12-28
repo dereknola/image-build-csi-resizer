@@ -24,11 +24,9 @@ RUN go-mod-replacer -local ./go-mod-overrides
 # cross-compilation setup
 ARG TARGETARCH
 RUN xx-go --wrap && \
-    go-build-static.sh -gcflags=-trimpath=${GOPATH}/src -o "/usr/local/bin/csi-resizer" ./cmd/csi-resizer
+    GO_LDFLAGS="-s" GOFIPS140=v1.26.0 go-build-static.sh -gcflags=-trimpath=${GOPATH}/src -o "/usr/local/bin/csi-resizer" ./cmd/csi-resizer
 RUN xx-verify --static /usr/local/bin/csi-resizer
-RUN if [ "$(xx-info arch)" = "amd64" ]; then \
-        go-assert-boring.sh /usr/local/bin/csi-resizer; \
-    fi
+RUN go-assert-fips.sh /usr/local/bin/csi-resizer
 
 # CSI Resizer Sidecar
 FROM ${BCI_IMAGE} AS csi-resizer
